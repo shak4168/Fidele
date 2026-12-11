@@ -1,0 +1,23 @@
+package org.choji.fidele_web.global.exception;
+
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+@Getter
+public enum ErrorCode {
+    INVALID_INVITE(HttpStatus.BAD_REQUEST, "유효하지 않은 링크입니다."),
+    DUPLICATE_LOGIN_ID(HttpStatus.CONFLICT, "이미 사용 중인 아이디입니다."),
+    FORBIDDEN_ROLE(HttpStatus.FORBIDDEN, "부여할 수 없는 역할입니다."),
+    MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."),
+
+    INVALID_PASSWORD_FORMAT(HttpStatus.BAD_REQUEST, "비밀번호가 너무 깁니다. 더 짧게 입력해 주세요."),
+    INVALID_REQUEST(HttpStatus.BAD_REQUEST, "입력값이 올바르지 않습니다.");
+
+    private final HttpStatus status;
+    private final String message;
+
+    ErrorCode(HttpStatus status, String message) {
+        this.status = status;
+        this.message = message;
+    }
+}
