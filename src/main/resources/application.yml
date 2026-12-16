@@ -11,3 +11,7 @@ spring:
 app:
   invite:
     secret: ${INVITE_SECRET}
+  admin:
+    login-id: ${ADMIN_LOGIN_ID:}
+    password: ${ADMIN_PASSWORD:}
+    name: ${ADMIN_NAME:관리자}

@@ -5,7 +5,11 @@
     { "key": "baseUrl", "value": "http://localhost:8080", "type": "default", "enabled": true },
     { "key": "token", "value": "", "type": "default", "enabled": true },
     { "key": "loginId", "value": "test01", "type": "default", "enabled": true },
-    { "key": "password", "value": "password123", "type": "default", "enabled": true }
+    { "key": "password", "value": "password123", "type": "default", "enabled": true },
+    { "key": "adminLoginId", "value": "admin", "type": "default", "enabled": true },
+    { "key": "adminPassword", "value": "", "type": "default", "enabled": true },
+    { "key": "targetMemberId", "value": "", "type": "default", "enabled": true },
+    { "key": "xsrfToken", "value": "", "type": "default", "enabled": true }
   ],
   "_postman_variable_scope": "environment"
 }

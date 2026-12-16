@@ -1,14 +1,15 @@
 package org.choji.fidele_web.member.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.choji.fidele_web.member.dto.ChangeRoleRequest;
 import org.choji.fidele_web.member.dto.MemberDetailResponse;
 import org.choji.fidele_web.member.dto.MemberListResponse;
+import org.choji.fidele_web.member.security.MemberPrincipal;
 import org.choji.fidele_web.member.service.MemberService;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -28,5 +29,13 @@ public class MemberController {
     @GetMapping("/{id}")
     public MemberDetailResponse detail(@PathVariable Long id) {
         return memberService.getMember(id);
+    }
+
+    @PatchMapping("/{id}/role")
+    @PreAuthorize("hasRole('PRESIDENT')")
+    public void changeRole(@PathVariable Long id,
+                           @Valid @RequestBody ChangeRoleRequest request,
+                           @AuthenticationPrincipal MemberPrincipal principal) {
+        memberService.changeRole(principal.getRole(), principal.getId(), id, request.role());
     }
 }
