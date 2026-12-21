@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "Fidele - 출석 테스트",
+    "description": "환경(Fidele - 로컬) 선택 후 1번부터 순서대로 실행. 전제: 회장/임원 계정(test01, 회장으로 지정됨)과 ADMIN, 그리고 출석 대상 회원이 존재. 1번이 CSRF 토큰을 받아오고, test 스크립트가 매 응답마다 xsrfToken을 갱신한다. 세션 개설 시 받은 qrCode와 sessionId를 변수에 저장해 이후 요청에서 사용한다.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const t = pm.environment.get('xsrfToken');",
+          "if (t) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t }); }"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const c = pm.cookies.get('XSRF-TOKEN');",
+          "if (c) { pm.environment.set('xsrfToken', c); }"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CSRF 쿠키 받기 (GET, 기대: 401)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('401 Unauthorized', function () { pm.response.to.have.status(401); });"
+        ] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/attendance/sessions", "host": ["{{baseUrl}}"], "path": ["api", "attendance", "sessions"] }
+      }
+    },
+    {
+      "name": "2. 회장(test01) 로그인 (기대: 200)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "loginId", "value": "{{loginId}}", "type": "text" },
+            { "key": "password", "value": "{{password}}", "type": "text" }
+          ]
+        },
+        "url": { "raw": "{{baseUrl}}/api/login", "host": ["{{baseUrl}}"], "path": ["api", "login"] }
+      }
+    },
+    {
+      "name": "3. 출석 세션 개설 (기대: 201, qrCode/sessionId 저장)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('201 Created', function () { pm.response.to.have.status(201); });",
+          "const b = pm.response.json();",
+          "pm.environment.set('sessionId', b.id);",
+          "pm.environment.set('qrCode', b.qrCode);",
+          "pm.test('status OPEN', function () { pm.expect(b.status).to.eql('OPEN'); });",
+          "console.log('sessionId =', b.id, 'qrCode =', b.qrCode);"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"12월 정기모임\",\n  \"meetingDate\": \"2026-12-21\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/api/attendance/sessions", "host": ["{{baseUrl}}"], "path": ["api", "attendance", "sessions"] }
+      }
+    },
+    {
+      "name": "4. 회장이 QR로 본인 출석 (기대: 201)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('201 Created', function () { pm.response.to.have.status(201); });"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/attendance/check-in/{{qrCode}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "attendance", "check-in", "{{qrCode}}"]
+        }
+      }
+    },
+    {
+      "name": "5. 같은 회원 다시 출석 (기대: 409)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('409 Conflict', function () { pm.response.to.have.status(409); });",
+          "pm.test('ALREADY_CHECKED_IN', function () { pm.expect(pm.response.json().code).to.eql('ALREADY_CHECKED_IN'); });"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/attendance/check-in/{{qrCode}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "attendance", "check-in", "{{qrCode}}"]
+        }
+      }
+    },
+    {
+      "name": "6. 틀린 QR로 출석 (기대: 400 INVALID_QR)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('400 Bad Request', function () { pm.response.to.have.status(400); });",
+          "pm.test('INVALID_QR', function () { pm.expect(pm.response.json().code).to.eql('INVALID_QR'); });"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/attendance/check-in/this-is-not-a-real-qr",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "attendance", "check-in", "this-is-not-a-real-qr"]
+        }
+      }
+    },
+    {
+      "name": "7. 임원이 수동 출석 처리 (기대: 201)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('201 Created', function () { pm.response.to.have.status(201); });"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"memberId\": {{manualMemberId}}\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/attendance/sessions/{{sessionId}}/manual-check",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "attendance", "sessions", "{{sessionId}}", "manual-check"]
+        }
+      }
+    },
+    {
+      "name": "8. 명단 조회 (기대: 200)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+          "const rows = pm.response.json();",
+          "const present = rows.filter(function (r) { return r.present; });",
+          "console.log('참석:', present.length, '/ 전체:', rows.length);"
+        ] } }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/attendance/sessions/{{sessionId}}/roster",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "attendance", "sessions", "{{sessionId}}", "roster"]
+        }
+      }
+    },
+    {
+      "name": "9. 세션 마감 (기대: 200)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('성공(200 또는 204)', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+        ] } }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/attendance/sessions/{{sessionId}}/close",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "attendance", "sessions", "{{sessionId}}", "close"]
+        }
+      }
+    },
+    {
+      "name": "10. 마감된 세션에 출석 시도 (기대: 400 SESSION_CLOSED)",
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('400 Bad Request', function () { pm.response.to.have.status(400); });",
+          "pm.test('SESSION_CLOSED', function () { pm.expect(pm.response.json().code).to.eql('SESSION_CLOSED'); });"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/attendance/check-in/{{qrCode}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "attendance", "check-in", "{{qrCode}}"]
+        }
+      }
+    }
+  ]
+}
