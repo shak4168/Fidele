@@ -52,4 +52,10 @@ public class AttendanceSessionController {
     public void manualCheck(@PathVariable Long id, @Valid @RequestBody ManualCheckRequest request) {
         attendanceService.checkInManually(id, request.memberId());
     }
+
+    @DeleteMapping("/{id}/members/{memberId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@PathVariable Long id, @PathVariable Long memberId) {
+        attendanceService.cancel(id, memberId);
+    }
 }

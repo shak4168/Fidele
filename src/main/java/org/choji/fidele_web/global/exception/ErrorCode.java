@@ -16,7 +16,8 @@ public enum ErrorCode {
     SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, "출석 세션을 찾을 수 없습니다."),
     SESSION_CLOSED(HttpStatus.BAD_REQUEST, "이미 마감된 세션입니다."),
     INVALID_QR(HttpStatus.BAD_REQUEST, "유효하지 않은 QR입니다."),
-    ALREADY_CHECKED_IN(HttpStatus.CONFLICT, "이미 출석했습니다.");
+    ALREADY_CHECKED_IN(HttpStatus.CONFLICT, "이미 출석했습니다."),
+    ATTENDANCE_NOT_FOUND(HttpStatus.NOT_FOUND, "출석 기록을 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;
