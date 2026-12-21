@@ -17,23 +17,26 @@ import java.util.Base64;
 @Component
 public class InviteTokenService {
 
-    private static final Duration VALIDITY = Duration.ofDays(3);
     private static final String HMAC = "HmacSHA256";
     private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder DECODER = Base64.getUrlDecoder();
 
     private final byte[] secret;
+    private final Duration validity;
     private final SecureRandom random = new SecureRandom();
 
-    public InviteTokenService(@Value("${app.invite.secret}") String secret) {
+    public InviteTokenService(@Value("${app.invite.secret}") String secret,
+                              @Value("${app.invite.validity-hours}") long validityHours) {
+
         if (secret == null || secret.length() < 32) {
             throw new IllegalStateException("INVITE_SECRET은 32자 이상이어야 합니다.");
         }
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
+        this.validity = Duration.ofHours(validityHours);
     }
 
     public InviteLinkResponse create() {
-        Instant expiresAt = Instant.now().plus(VALIDITY);
+        Instant expiresAt = Instant.now().plus(validity);
         byte[] nonce = new byte[16];
         random.nextBytes(nonce);
 
