@@ -1,0 +1,13 @@
+language: "ko-KR"
+
+reviews:
+  profile: "chill"
+  auto_review:
+    base_branches:
+      - "^develop$"
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        버그, 보안(권한·개인정보·비밀정보 노출), 예외 처리 누락, 중복 요청 문제를 우선 확인해 주세요.
+        문제는 발생하는 상황과 근거를 함께 설명해 주세요.
+        사소한 스타일 지적보다 실제 동작에 영향을 주는 문제를 중심으로 해 주세요.
