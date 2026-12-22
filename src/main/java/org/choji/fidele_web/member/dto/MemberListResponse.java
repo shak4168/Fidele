@@ -7,6 +7,7 @@ import org.choji.fidele_web.member.entity.Role;
 public record MemberListResponse(
         Long id,
         String name,
+        String baptismalName,
         String positionTitle,
         Role role,
         MemberStatus status,
@@ -14,7 +15,7 @@ public record MemberListResponse(
 ) {
     public static MemberListResponse from(Member m) {
         return new MemberListResponse(
-                m.getId(), m.getName(), m.getPositionTitle(),
+                m.getId(), m.getName(), m.getBaptismalName(), m.getPositionTitle(),
                 m.getRole(), m.getStatus(), m.getDistrict());
     }
 }

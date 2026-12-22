@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
+import { hasRole, useAuth } from '../auth/auth'
 import { api } from '../api/client'
 import { errorMessage, type AttendanceRow, type Session } from '../api/attendance'
 import PageLayout from '../components/PageLayout'
@@ -11,6 +12,10 @@ export default function SessionDetailPage() {
     const [session, setSession] = useState<Session | null>(null)
     const [rows, setRows] = useState<AttendanceRow[]>([])
     const [error, setError] = useState('')
+    const navigate = useNavigate()
+    const { state } = useAuth()
+    const canDelete = state.status === 'authenticated' && hasRole(state.me, 'PRESIDENT')
+
 
     const load = useCallback(
         () =>
@@ -60,6 +65,22 @@ export default function SessionDetailPage() {
         void run(() => api(`${base}/members/${row.memberId}`, { method: 'DELETE' }))
     }
 
+    async function remove(title: string) {
+        const typed = window.prompt(`세션과 출석 기록이 삭제됩니다.\n진행하려면 "${title}"을 입력하세요.`)
+        if (typed === null) return
+        if (typed.trim() !== title.trim()) {
+            setError('제목이 달라 삭제하지 않았습니다.')
+            return
+        }
+        setError('')
+        try {
+            await api(base, { method: 'DELETE' })
+            navigate('/sessions', { replace: true })
+        } catch (e) {
+            setError(errorMessage(e))
+        }
+    }
+
     const presentCount = rows.filter((r) => r.present).length
 
     return (
@@ -105,6 +126,15 @@ export default function SessionDetailPage() {
                     </li>
                 ))}
             </ul>
+            {canDelete && session && !isOpen && (
+                <button
+                    type="button"
+                    onClick={() => remove(session.title)}
+                    className="w-full rounded-lg border border-red-300 bg-white py-2 text-red-600"
+                >
+                    세션 삭제
+                </button>
+            )}
         </PageLayout>
     )
 }

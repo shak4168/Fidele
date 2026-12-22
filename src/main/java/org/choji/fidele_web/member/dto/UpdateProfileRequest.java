@@ -1,8 +1,6 @@
 package org.choji.fidele_web.member.dto;
 
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
@@ -11,8 +9,8 @@ public record UpdateProfileRequest(
         @Past LocalDate birthDate,
         @Pattern(regexp = "^[0-9]{9,11}$") String phone,
         @Size(max = 50) String district,
-        Integer feastMonth,
-        Integer feastDay,
+        @Min(1) @Max(12) Integer feastMonth,
+        @Min(1) @Max(31) Integer feastDay,
         Boolean confirmed
 ) {
 }

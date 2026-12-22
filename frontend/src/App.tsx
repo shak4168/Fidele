@@ -7,7 +7,9 @@ import LoginPage from './pages/LoginPage'
 import SessionDetailPage from './pages/SessionDetailPage'
 import SessionListPage from './pages/SessionListPage'
 import SignupPage from './pages/SignupPage'
-
+import MemberDetailPage from './pages/MemberDetailPage'
+import MemberListPage from './pages/MemberListPage'
+import ProfilePage from './pages/ProfilePage'
 // 가입 화면은 로그인 검사 밖에 둔다.
 function App() {
     return (
@@ -46,10 +48,13 @@ function PrivateRoutes() {
         <Routes>
             <Route path="/" element={<HomePage me={me} />} />
             <Route path="/check-in" element={<CheckInPage />} />
+            <Route path="/me" element={<ProfilePage />} />
             {hasRole(me, 'OFFICER') && (
                 <>
                     <Route path="/sessions" element={<SessionListPage />} />
                     <Route path="/sessions/:id" element={<SessionDetailPage />} />
+                    <Route path="/members" element={<MemberListPage />} />
+                    <Route path="/members/:id" element={<MemberDetailPage me={me} />} />
                 </>
             )}
             {hasRole(me, 'PRESIDENT') && <Route path="/invite" element={<InvitePage />} />}

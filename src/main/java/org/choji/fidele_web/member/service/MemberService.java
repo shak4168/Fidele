@@ -106,4 +106,23 @@ public class MemberService {
         for (int i = 0; i < 8; i++) sb.append(chars.charAt(random.nextInt(chars.length())));
         return sb.toString();
     }
+
+    @Transactional
+    public void transferPresident(Long actingId, Long targetId) {
+        if (actingId.equals(targetId)) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
+        }
+        Member actor = memberRepository.findByIdForUpdate(actingId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (actor.getRole() != Role.PRESIDENT) {
+            throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
+        }
+        Member target = memberRepository.findByIdForUpdate(targetId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (target.getStatus() != MemberStatus.ACTIVE || target.getRole() == Role.ADMIN) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
+        }
+        actor.changeRole(Role.MEMBER);
+        target.changeRole(Role.PRESIDENT);
+    }
 }

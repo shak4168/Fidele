@@ -67,6 +67,16 @@ public class AttendanceService {
         session.close();
     }
 
+    @Transactional
+    public void deleteSession(Long sessionId) {
+        AttendanceSession session = findSession(sessionId);
+        if (session.isOpen()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST); // 마감 후에만 삭제
+        }
+        attendanceRepository.findBySessionId(sessionId).forEach(Attendance::delete);
+        session.delete();
+    }
+
     public List<SessionResponse> getSessions() {
         return sessionRepository.findAll().stream().map(SessionResponse::from).toList();
     }

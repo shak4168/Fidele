@@ -1,22 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { roleLabel } from '../api/members'
 import { hasRole, useAuth, type Me, type Role } from '../auth/auth'
 
 const menus: { title: string; description: string; role: Role; to?: string }[] = [
     { title: 'QR 출석', description: 'QR을 찍어 출석합니다', role: 'MEMBER', to: '/check-in' },
-    { title: '내 정보', description: '세례명, 연락처 등을 수정합니다', role: 'MEMBER' },
+    { title: '내 정보', description: '세례명, 연락처 등을 수정합니다', role: 'MEMBER', to: '/me' },
     { title: '출석 관리', description: '세션 개설, 마감, 명단 확인', role: 'OFFICER', to: '/sessions' },
-    { title: '회원 목록', description: '회원 조회와 관리', role: 'OFFICER' },
+    { title: '회원 목록', description: '회원 조회와 관리', role: 'OFFICER', to: '/members' },
     { title: '초대 링크', description: '가입 링크를 만듭니다', role: 'PRESIDENT', to: '/invite' },
-    { title: '역할 변경', description: '임원을 임명합니다', role: 'PRESIDENT' },
 ]
-
-const roleLabel: Record<Role, string> = {
-    MEMBER: '일반 회원',
-    OFFICER: '임원',
-    PRESIDENT: '회장',
-    ADMIN: '운영자',
-}
 
 export default function HomePage({ me }: { me: Me }) {
     const { logout } = useAuth()

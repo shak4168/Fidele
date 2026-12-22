@@ -15,6 +15,11 @@ export function hasRole(me: Me, required: Role) {
     return roleRank[me.role] >= roleRank[required]
 }
 
+// 서버의 Role.canAssign과 같은 규칙: 나보다 낮은 역할만
+export function outranks(mine: Role, target: Role) {
+    return roleRank[mine] > roleRank[target]
+}
+
 export type AuthState =
     | { status: 'loading' }
     | { status: 'error' }
