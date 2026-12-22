@@ -58,6 +58,10 @@ export async function api<T = void>(path: string, options: RequestOptions = {}):
     const data = parseBody(await res.text())
 
     if (!res.ok) {
+        // 사용 중에 세션이 만료되면 AuthProvider가 로그인 화면으로 돌린다.
+        if (res.status === 401 && path !== '/api/login' && path !== '/api/me') {
+            window.dispatchEvent(new Event('auth:expired'))
+        }
         const error = data as { code?: string; message?: string } | undefined
         throw new ApiError(
             res.status,

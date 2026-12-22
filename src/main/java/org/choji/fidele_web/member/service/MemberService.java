@@ -70,9 +70,12 @@ public class MemberService {
     }
 
     @Transactional
-    public void changeStatus(Long targetId, MemberStatus newStatus) {
+    public void changeStatus(Role actingRole, Long targetId, MemberStatus newStatus) {
         Member member = memberRepository.findById(targetId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (!actingRole.canAssign(member.getRole())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
+        }
         try {
             switch (newStatus) {
                 case DORMANT -> member.goDormant();
@@ -85,9 +88,12 @@ public class MemberService {
     }
 
     @Transactional
-    public ResetPasswordResponse resetPassword(Long targetId) {
+    public ResetPasswordResponse resetPassword(Role actingRole, Long targetId) {
         Member member = memberRepository.findById(targetId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (!actingRole.canAssign(member.getRole())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
+        }
         String temp = generateTempPassword();
         member.changePassword(passwordEncoder.encode(temp));
         return new ResetPasswordResponse(temp);

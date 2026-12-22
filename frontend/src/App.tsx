@@ -1,6 +1,10 @@
-import { useAuth } from './auth/auth'
+import { Navigate, Route, Routes } from 'react-router'
+import { hasRole, useAuth } from './auth/auth'
+import CheckInPage from './pages/CheckInPage.tsx'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import SessionDetailPage from './pages/SessionDetailPage'
+import SessionListPage from './pages/SessionListPage.tsx'
 
 function App() {
     const { state, refresh } = useAuth()
@@ -24,7 +28,21 @@ function App() {
         return <LoginPage onSuccess={refresh} />
     }
 
-    return <HomePage me={state.me} />
+    const { me } = state
+
+    return (
+        <Routes>
+            <Route path="/" element={<HomePage me={me} />} />
+            <Route path="/check-in" element={<CheckInPage />} />
+            {hasRole(me, 'OFFICER') && (
+                <>
+                    <Route path="/sessions" element={<SessionListPage />} />
+                    <Route path="/sessions/:id" element={<SessionDetailPage />} />
+                </>
+            )}
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+    )
 }
 
 export default App

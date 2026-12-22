@@ -27,6 +27,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         fetchAuthState().then(setState)
+
+        const onExpired = () => setState({ status: 'anonymous' })
+        window.addEventListener('auth:expired', onExpired)
+        return () => window.removeEventListener('auth:expired', onExpired)
     }, [])
 
     return <AuthContext value={{ state, refresh, logout }}>{children}</AuthContext>

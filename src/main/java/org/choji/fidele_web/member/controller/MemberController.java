@@ -39,13 +39,15 @@ public class MemberController {
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('OFFICER')")
-    public void changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeStatusRequest request) {
-        memberService.changeStatus(id, request.status());
+    public void changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeStatusRequest request,
+                             @AuthenticationPrincipal MemberPrincipal principal) {
+        memberService.changeStatus(principal.getRole(), id, request.status());
     }
 
     @PostMapping("/{id}/reset-password")
     @PreAuthorize("hasRole('OFFICER')")
-    public ResetPasswordResponse resetPassword(@PathVariable Long id) {
-        return memberService.resetPassword(id);
+    public ResetPasswordResponse resetPassword(@PathVariable Long id,
+                                               @AuthenticationPrincipal MemberPrincipal principal) {
+        return memberService.resetPassword(principal.getRole(), id);
     }
 }
