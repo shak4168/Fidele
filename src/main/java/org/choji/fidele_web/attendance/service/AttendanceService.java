@@ -37,17 +37,23 @@ public class AttendanceService {
     private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
 
     // ---- 세션 ----
-
     @Transactional
     public SessionResponse openSession(OpenSessionRequest request, Long openedBy) {
-        // 오늘(meetingDate) 이미 열린 세션이 있으면 재사용, 없으면 새로 생성
-        return sessionRepository.findByMeetingDateAndStatus(request.meetingDate(), SessionStatus.OPEN)
-                .map(SessionResponse::from)
-                .orElseGet(() -> {
-                    AttendanceSession session = AttendanceSession.open(
-                            request.title(), request.meetingDate(), generateQrCode(), openedBy);
-                    return SessionResponse.from(sessionRepository.save(session));
-                });
+        // 1) 이미 오늘 열린 세션이 있으면 재사용
+        var existing = sessionRepository.findByMeetingDateAndStatus(request.meetingDate(), SessionStatus.OPEN);
+        if (existing.isPresent()) {
+            return SessionResponse.from(existing.get());
+        }
+        // 2) 없으면 생성하되, 동시 생성은 DB 유니크로 막고 catch → 재조회로 재사용
+        try {
+            AttendanceSession session = AttendanceSession.open(
+                    request.title(), request.meetingDate(), generateQrCode(), openedBy);
+            return SessionResponse.from(sessionRepository.saveAndFlush(session));
+        } catch (DataIntegrityViolationException e) {
+            return sessionRepository.findByMeetingDateAndStatus(request.meetingDate(), SessionStatus.OPEN)
+                    .map(SessionResponse::from)
+                    .orElseThrow(() -> e);
+        }
     }
 
     @Transactional
@@ -102,6 +108,14 @@ public class AttendanceService {
         } catch (DataIntegrityViolationException e) {
             throw new BusinessException(ErrorCode.ALREADY_CHECKED_IN);
         }
+    }
+
+    /** 출석 취소: 참석 → 불참 (소프트 삭제) */
+    @Transactional
+    public void cancel(Long sessionId, Long memberId) {
+        Attendance attendance = attendanceRepository.findBySessionIdAndMemberId(sessionId, memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ATTENDANCE_NOT_FOUND));
+        attendance.delete(); // BaseEntity의 소프트 삭제 (deleted_at 채움)
     }
 
     // ---- 명단 ----

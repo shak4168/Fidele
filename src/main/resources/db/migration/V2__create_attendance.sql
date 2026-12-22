@@ -29,3 +29,7 @@ CREATE TABLE attendance (
 );
 CREATE UNIQUE INDEX ux_attendance_session_member
     ON attendance (session_id, member_id) WHERE deleted_at IS NULL;
+
+CREATE UNIQUE INDEX ux_session_date_open
+    ON attendance_session (meeting_date)
+    WHERE status = 'OPEN' AND deleted_at IS NULL;

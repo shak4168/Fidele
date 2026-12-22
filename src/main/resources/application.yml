@@ -11,6 +11,7 @@ spring:
 app:
   invite:
     secret: ${INVITE_SECRET}
+    validity-hours: 24
   admin:
     login-id: ${ADMIN_LOGIN_ID:}
     password: ${ADMIN_PASSWORD:}

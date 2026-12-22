@@ -81,8 +81,22 @@ public class Member extends BaseEntity {
         this.status = MemberStatus.ACTIVE;
     }
 
-    public void withdraw() { this.status = MemberStatus.WITHDRAWN; }
-
+    /** 탈퇴: 개인정보 파기 + 소프트 삭제 (출석 기록은 보존되도록 행은 남김) */
+    public void withdrawAndErase() {
+        this.name = "탈퇴회원";
+        this.loginId = null;
+        this.passwordHash = null;
+        this.baptismalName = null;
+        this.birthDate = null;
+        this.phone = null;
+        this.district = null;
+        this.feastMonth = null;
+        this.feastDay = null;
+        this.confirmed = null;
+        this.positionTitle = null;
+        this.status = MemberStatus.WITHDRAWN;
+        delete(); // BaseEntity 소프트 삭제 (deleted_at 채움)
+    }
     public void changeRole(Role role) { this.role = role; }
     public void changePositionTitle(String positionTitle) { this.positionTitle = positionTitle; }
 
@@ -100,5 +114,9 @@ public class Member extends BaseEntity {
         this.feastDay = feastDay;
         this.confirmed = confirmed;
         this.joinedAt = joinedAt;
+    }
+
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 }

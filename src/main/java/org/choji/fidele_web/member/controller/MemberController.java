@@ -2,9 +2,7 @@ package org.choji.fidele_web.member.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.choji.fidele_web.member.dto.ChangeRoleRequest;
-import org.choji.fidele_web.member.dto.MemberDetailResponse;
-import org.choji.fidele_web.member.dto.MemberListResponse;
+import org.choji.fidele_web.member.dto.*;
 import org.choji.fidele_web.member.security.MemberPrincipal;
 import org.choji.fidele_web.member.service.MemberService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,5 +35,17 @@ public class MemberController {
                            @Valid @RequestBody ChangeRoleRequest request,
                            @AuthenticationPrincipal MemberPrincipal principal) {
         memberService.changeRole(principal.getRole(), principal.getId(), id, request.role());
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('OFFICER')")
+    public void changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeStatusRequest request) {
+        memberService.changeStatus(id, request.status());
+    }
+
+    @PostMapping("/{id}/reset-password")
+    @PreAuthorize("hasRole('OFFICER')")
+    public ResetPasswordResponse resetPassword(@PathVariable Long id) {
+        return memberService.resetPassword(id);
     }
 }
