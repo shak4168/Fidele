@@ -14,8 +14,10 @@ import org.choji.fidele_web.global.exception.ErrorCode;
 import org.choji.fidele_web.member.entity.Member;
 import org.choji.fidele_web.member.repository.MemberRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -37,7 +39,7 @@ public class AttendanceService {
     private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
 
     // ---- 세션 ----
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SessionResponse openSession(OpenSessionRequest request, Long openedBy) {
         // 1) 이미 오늘 열린 세션이 있으면 재사용
         var existing = sessionRepository.findByMeetingDateAndStatus(request.meetingDate(), SessionStatus.OPEN);
@@ -63,6 +65,16 @@ public class AttendanceService {
             throw new BusinessException(ErrorCode.SESSION_CLOSED);
         }
         session.close();
+    }
+
+    @Transactional
+    public void deleteSession(Long sessionId) {
+        AttendanceSession session = findSession(sessionId);
+        if (session.isOpen()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST); // 마감 후에만 삭제
+        }
+        attendanceRepository.findBySessionId(sessionId).forEach(Attendance::delete);
+        session.delete();
     }
 
     public List<SessionResponse> getSessions() {
@@ -126,18 +138,17 @@ public class AttendanceService {
         Map<Long, Attendance> attended = attendanceRepository.findBySessionId(sessionId).stream()
                 .collect(Collectors.toMap(Attendance::getMemberId, Function.identity()));
 
-        return memberRepository.findAll().stream()
+        return memberRepository.findAll(Sort.by("name", "id")).stream()
                 .map(m -> toRow(m, attended.get(m.getId())))
                 .toList();
     }
 
     private AttendanceRow toRow(Member m, Attendance a) {
         if (a == null) {
-            return new AttendanceRow(m.getId(), m.getName(), false, null);
+            return new AttendanceRow(m.getId(), m.getName(), m.getBaptismalName(), false, null);
         }
-        return new AttendanceRow(m.getId(), m.getName(), true, a.getMethod().name());
+        return new AttendanceRow(m.getId(), m.getName(), m.getBaptismalName(), true, a.getMethod().name());
     }
-
     // ---- 공통 ----
 
     private AttendanceSession findSession(Long sessionId) {

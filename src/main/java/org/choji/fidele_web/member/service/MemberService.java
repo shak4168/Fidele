@@ -70,9 +70,12 @@ public class MemberService {
     }
 
     @Transactional
-    public void changeStatus(Long targetId, MemberStatus newStatus) {
+    public void changeStatus(Role actingRole, Long targetId, MemberStatus newStatus) {
         Member member = memberRepository.findById(targetId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (!actingRole.canAssign(member.getRole())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
+        }
         try {
             switch (newStatus) {
                 case DORMANT -> member.goDormant();
@@ -85,9 +88,12 @@ public class MemberService {
     }
 
     @Transactional
-    public ResetPasswordResponse resetPassword(Long targetId) {
+    public ResetPasswordResponse resetPassword(Role actingRole, Long targetId) {
         Member member = memberRepository.findById(targetId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (!actingRole.canAssign(member.getRole())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
+        }
         String temp = generateTempPassword();
         member.changePassword(passwordEncoder.encode(temp));
         return new ResetPasswordResponse(temp);
@@ -99,5 +105,24 @@ public class MemberService {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 8; i++) sb.append(chars.charAt(random.nextInt(chars.length())));
         return sb.toString();
+    }
+
+    @Transactional
+    public void transferPresident(Long actingId, Long targetId) {
+        if (actingId.equals(targetId)) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
+        }
+        Member actor = memberRepository.findByIdForUpdate(actingId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (actor.getRole() != Role.PRESIDENT) {
+            throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
+        }
+        Member target = memberRepository.findByIdForUpdate(targetId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (target.getStatus() != MemberStatus.ACTIVE || target.getRole() == Role.ADMIN) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
+        }
+        actor.changeRole(Role.MEMBER);
+        target.changeRole(Role.PRESIDENT);
     }
 }

@@ -18,7 +18,8 @@ public enum ErrorCode {
     INVALID_QR(HttpStatus.BAD_REQUEST, "유효하지 않은 QR입니다."),
     ALREADY_CHECKED_IN(HttpStatus.CONFLICT, "이미 출석했습니다."),
     ATTENDANCE_NOT_FOUND(HttpStatus.NOT_FOUND, "출석 기록을 찾을 수 없습니다."),
-    INVALID_STATUS_CHANGE(HttpStatus.BAD_REQUEST, "변경할 수 없는 상태입니다.");
+    INVALID_STATUS_CHANGE(HttpStatus.BAD_REQUEST, "변경할 수 없는 상태입니다."),
+    FORBIDDEN_TARGET(HttpStatus.FORBIDDEN, "해당 회원을 관리할 권한이 없습니다.");
 
     private final HttpStatus status;
     private final String message;

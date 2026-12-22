@@ -58,4 +58,12 @@ public class AttendanceSessionController {
     public void cancel(@PathVariable Long id, @PathVariable Long memberId) {
         attendanceService.cancel(id, memberId);
     }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('PRESIDENT')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        attendanceService.deleteSession(id);
+    }
+
 }
