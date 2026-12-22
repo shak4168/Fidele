@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import { errorMessage } from '../api/attendance'
 import type { MemberDetail } from '../api/members'
 import PageLayout from '../components/PageLayout'
+import { Link } from 'react-router'
 
 const inputClass = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900'
 const labelClass = 'block text-sm font-medium text-slate-700'
@@ -140,6 +141,9 @@ export default function ProfilePage() {
             {saved && (
                 <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">저장했습니다.</p>
             )}
+            <Link to="/me/password" className="block text-center text-sm text-slate-500 underline underline-offset-4">
+                비밀번호 변경
+            </Link>
         </PageLayout>
     )
 }

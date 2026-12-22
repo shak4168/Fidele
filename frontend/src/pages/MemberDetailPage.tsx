@@ -6,7 +6,29 @@ import { roleLabel, statusLabel, type MemberDetail, type MemberStatus } from '..
 import { hasRole, outranks, type Me, type Role } from '../auth/auth'
 import PageLayout from '../components/PageLayout'
 
-const buttonClass = 'w-full rounded-lg border border-slate-300 bg-white py-2 text-slate-700 disabled:opacity-50'
+type ActionRowProps = {
+    title: string
+    description: string
+    disabled: boolean
+    onClick: () => void
+}
+
+function ActionRow({ title, description, disabled, onClick }: ActionRowProps) {
+    return (
+        <button
+            type="button"
+            disabled={disabled}
+            onClick={onClick}
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-indigo-50 disabled:opacity-50"
+        >
+      <span className="flex-1">
+        <span className="block font-semibold text-slate-900">{title}</span>
+        <span className="block text-xs text-slate-500">{description}</span>
+      </span>
+            <span aria-hidden="true" className="text-xl text-slate-300">›</span>
+        </button>
+    )
+}
 
 export default function MemberDetailPage({ me }: { me: Me }) {
     const { id } = useParams()
@@ -56,7 +78,8 @@ export default function MemberDetailPage({ me }: { me: Me }) {
     }
 
     function changeRole(role: Role) {
-        if (!window.confirm(`${member?.name}님을 '${roleLabel[role]}'(으)로 바꿀까요?`)) return
+        const notice = role === 'PRESIDENT' ? '\n기존 회장은 일반 회원이 됩니다.' : ''
+        if (!window.confirm(`${member?.name}님을 '${roleLabel[role]}'(으)로 바꿀까요?${notice}`)) return
         void run(() => api(`${base}/role`, { method: 'PATCH', json: { role } }))
     }
 
@@ -124,7 +147,7 @@ export default function MemberDetailPage({ me }: { me: Me }) {
             )}
 
             {member && (
-                <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4">
+                <dl className="divide-y divide-slate-100 rounded-2xl bg-white shadow-sm px-4">
                     {info.map(([label, value]) => (
                         <div key={label} className="flex justify-between py-2 text-sm">
                             <dt className="text-slate-500">{label}</dt>
@@ -136,45 +159,53 @@ export default function MemberDetailPage({ me }: { me: Me }) {
 
             {manageable && hasRole(me, 'PRESIDENT') && (
                 <section className="space-y-2">
-                    <h2 className="font-semibold text-slate-900">역할 변경</h2>
-                    {assignable
-                        .filter((r) => r !== member.role)
-                        .map((r) => (
-                            <button key={r} type="button" disabled={busy} onClick={() => changeRole(r)} className={buttonClass}>
-                                {roleLabel[r]}(으)로 변경
+                    <h2 className="px-1 text-sm font-semibold text-slate-500">역할</h2>
+                    <div className="flex gap-1 rounded-2xl bg-white p-1.5 shadow-sm">
+                        {assignable.map((r) => (
+                            <button
+                                key={r}
+                                type="button"
+                                disabled={busy}
+                                aria-pressed={r === member.role}
+                                onClick={() => r !== member.role && changeRole(r)}
+                                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold ${
+                                    r === member.role ? 'bg-indigo-700 text-white' : 'text-slate-500 active:bg-indigo-50'
+                                }`}
+                            >
+                                {roleLabel[r]}
                             </button>
                         ))}
+                    </div>
                 </section>
             )}
 
             {manageable && (
                 <section className="space-y-2">
-                    <h2 className="font-semibold text-slate-900">회원 관리</h2>
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => changeStatus(member.status === 'ACTIVE' ? 'DORMANT' : 'ACTIVE')}
-                        className={buttonClass}
-                    >
-                        {member.status === 'ACTIVE' ? '휴면으로 전환' : '활동으로 복귀'}
-                    </button>
-                    {hasRole(me, 'PRESIDENT') && (
-                        <button type="button" disabled={busy} onClick={resetPassword} className={buttonClass}>
-                            비밀번호 초기화
-                        </button>
-                    )}
-
-                    {me.role === 'PRESIDENT' && member.status === 'ACTIVE' && (
-                        <button type="button" disabled={busy} onClick={() => transferPresident(member.name)} className={buttonClass}>
-                            회장 넘기기
-                        </button>
-                    )}
-
+                    <h2 className="px-1 text-sm font-semibold text-slate-500">회원 관리</h2>
+                    <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm">
+                        <ActionRow
+                            title={member.status === 'ACTIVE' ? '휴면으로 전환' : '활동으로 복귀'}
+                            description={member.status === 'ACTIVE' ? '당분간 활동하지 않는 회원' : '다시 활동하는 회원'}
+                            disabled={busy}
+                            onClick={() => changeStatus(member.status === 'ACTIVE' ? 'DORMANT' : 'ACTIVE')}
+                        />
+                        {hasRole(me, 'PRESIDENT') && (
+                            <ActionRow title="비밀번호 초기화" description="임시 비밀번호를 만듭니다" disabled={busy} onClick={resetPassword} />
+                        )}
+                        {me.role === 'PRESIDENT' && member.status === 'ACTIVE' && (
+                            <ActionRow
+                                title="회장 넘기기"
+                                description="내 역할은 일반 회원이 됩니다"
+                                disabled={busy}
+                                onClick={() => transferPresident(member.name)}
+                            />
+                        )}
+                    </div>
                     <button
                         type="button"
                         disabled={busy}
                         onClick={() => withdraw(member.name)}
-                        className="w-full rounded-lg border border-red-300 bg-white py-2 text-red-600 disabled:opacity-50"
+                        className="block w-full py-3 text-center text-sm text-red-600 underline underline-offset-4 disabled:opacity-50"
                     >
                         탈퇴 처리
                     </button>
