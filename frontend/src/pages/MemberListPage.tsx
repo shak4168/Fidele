@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { errorMessage } from '../api/attendance'
 import { roleLabel, statusLabel, type MemberSummary } from '../api/members'
 import PageLayout from '../components/PageLayout'
+import Avatar from '../components/Avatar'
 
 export default function MemberListPage() {
     const [members, setMembers] = useState<MemberSummary[] | null>(null)
@@ -49,15 +50,27 @@ export default function MemberListPage() {
             <ul className="space-y-2">
                 {filtered?.map((m) => (
                     <li key={m.id}>
-                        <Link to={`/members/${m.id}`} className="block rounded-2xl bg-white shadow-sm px-4 py-3 active:bg-indigo-50">
-                            <p className="text-slate-900">
-                                {m.name}
-                                {m.baptismalName && <span className="ml-1.5 text-sm text-slate-500">{m.baptismalName}</span>}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                                {roleLabel[m.role]} · {statusLabel[m.status]}
-                                {m.district && ` · ${m.district}`}
-                            </p>
+                        <Link
+                            to={`/members/${m.id}`}
+                            className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm active:bg-indigo-50"
+                        >
+                            <Avatar name={m.name} active={m.status === 'ACTIVE'} />
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate font-medium text-slate-900">
+                                    {m.name}
+                                    {m.baptismalName && <span className="ml-1.5 text-sm font-normal text-slate-500">{m.baptismalName}</span>}
+                                </p>
+                                <p className="truncate text-xs text-slate-500">
+                                    {statusLabel[m.status]}
+                                    {m.district && ` · ${m.district}`}
+                                </p>
+                            </div>
+                            {m.role !== 'MEMBER' && (
+                                <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
+      {roleLabel[m.role]}
+    </span>
+                            )}
+                            <span aria-hidden="true" className="text-slate-300">›</span>
                         </Link>
                     </li>
                 ))}

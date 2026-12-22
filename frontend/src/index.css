@@ -14,3 +14,9 @@
     --color-indigo-900: #481a26;
     --color-indigo-950: #2e0f18;
 }
+
+/* 카드 공통 모양: shadow-sm을 쓰는 곳이 모두 바뀐다. */
+@theme {
+    --shadow-sm: 0 0 0 1px rgb(72 26 38 / 0.06), 0 1px 2px rgb(72 26 38 / 0.04), 0 10px 24px -14px rgb(72 26 38 / 0.25);
+    --color-stone-50: #f8f5f2;
+}
