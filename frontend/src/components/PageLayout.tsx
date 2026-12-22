@@ -9,16 +9,16 @@ type PageLayoutProps = {
 
 export default function PageLayout({ title, backTo = '/', children }: PageLayoutProps) {
     return (
-        <div className="min-h-dvh bg-slate-50">
-            <header className="bg-indigo-950 px-5 py-4 text-white">
-                <div className="mx-auto flex max-w-md items-center gap-3">
-                    <Link to={backTo} className="rounded-lg bg-white/10 px-3 py-2 text-sm">
-                        뒤로
+        <div className="min-h-dvh bg-stone-50">
+            <header className="rounded-b-[2rem] bg-linear-to-br from-indigo-950 to-indigo-800 px-5 pb-7 pt-5 text-white">
+                <div className="mx-auto max-w-md">
+                    <Link to={backTo} className="text-sm text-indigo-200">
+                        ‹ 뒤로
                     </Link>
-                    <h1 className="text-lg font-bold">{title}</h1>
+                    <h1 className="mt-3 text-2xl font-bold">{title}</h1>
                 </div>
             </header>
-            <main className="mx-auto max-w-md space-y-4 p-5">{children}</main>
+            <main className="mx-auto max-w-md space-y-4 px-5 pb-8 pt-5">{children}</main>
         </div>
     )
 }

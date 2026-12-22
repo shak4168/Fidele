@@ -34,13 +34,10 @@ export default function LoginPage({ onSuccess }: LoginPageProps) {
         <main className="flex min-h-dvh items-center justify-center bg-linear-to-b from-indigo-950 to-indigo-800 p-5">
             <div className="w-full max-w-sm">
                 <header className="mb-8 text-center text-white">
-                    <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20">
-                        <svg viewBox="0 0 24 24" className="size-8 fill-amber-300" aria-hidden="true">
-                            <path d="M10.5 2h3v6H19v3h-5.5v11h-3V11H5V8h5.5z" />
-                        </svg>
-                    </div>
-                    <h1 className="text-3xl font-bold tracking-tight">Fidele</h1>
-                    <p className="mt-1 text-sm text-indigo-200">성당 청년회</p>
+                    <h1>
+                        <img src="/logo.svg" alt="Fidele" className="mx-auto h-24" />
+                    </h1>
+                    <p className="mt-3 text-sm text-indigo-200">초지동 성당 청년회</p>
                 </header>
 
                 <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl bg-white p-6 shadow-2xl">

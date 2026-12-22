@@ -5,6 +5,7 @@ import { hasRole, useAuth } from '../auth/auth'
 import { api } from '../api/client'
 import { errorMessage, type AttendanceRow, type Session } from '../api/attendance'
 import PageLayout from '../components/PageLayout'
+import Avatar from '../components/Avatar'
 
 export default function SessionDetailPage() {
     const { id } = useParams()
@@ -106,11 +107,12 @@ export default function SessionDetailPage() {
             </h2>
             <ul className="space-y-2">
                 {rows.map((row) => (
-                    <li key={row.memberId} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
-                        <div>
-                            <p className="text-slate-900">
+                    <li key={row.memberId} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+                        <Avatar name={row.name} active={row.present} />
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium text-slate-900">
                                 {row.name}
-                                {row.baptismalName && <span className="ml-1.5 text-sm text-slate-500">{row.baptismalName}</span>}
+                                {row.baptismalName && <span className="ml-1.5 text-sm font-normal text-slate-500">{row.baptismalName}</span>}
                             </p>
                             <p className={`text-xs ${row.present ? 'text-emerald-600' : 'text-slate-400'}`}>
                                 {row.present ? `참석 · ${row.method === 'QR' ? 'QR' : '수동'}` : '불참'}
@@ -119,7 +121,7 @@ export default function SessionDetailPage() {
                         <button
                             type="button"
                             onClick={() => (row.present ? cancel(row) : check(row))}
-                            className={`rounded-lg px-3 py-2 text-sm ${row.present ? 'bg-slate-100 text-slate-600' : 'bg-indigo-700 text-white'}`}
+                            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${row.present ? 'bg-slate-100 text-slate-600' : 'bg-indigo-700 text-white'}`}
                         >
                             {row.present ? '취소' : '출석'}
                         </button>

@@ -12,6 +12,8 @@ import org.choji.fidele_web.attendance.repository.AttendanceSessionRepository;
 import org.choji.fidele_web.global.exception.BusinessException;
 import org.choji.fidele_web.global.exception.ErrorCode;
 import org.choji.fidele_web.member.entity.Member;
+import org.choji.fidele_web.member.entity.MemberStatus;
+import org.choji.fidele_web.member.entity.Role;
 import org.choji.fidele_web.member.repository.MemberRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -110,6 +112,13 @@ public class AttendanceService {
     }
 
     private void save(Attendance attendance) {
+        boolean isAdmin = memberRepository.findById(attendance.getMemberId())
+                .map(m -> m.getRole() == Role.ADMIN)
+                .orElse(false);
+        if (isAdmin) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST); // 운영자는 출석 대상 아님
+        }
+
         // 이미 출석했는지 선검사 + DB 유니크로 동시요청 이중 방어
         if (attendanceRepository.existsBySessionIdAndMemberId(
                 attendance.getSessionId(), attendance.getMemberId())) {
@@ -139,6 +148,8 @@ public class AttendanceService {
                 .collect(Collectors.toMap(Attendance::getMemberId, Function.identity()));
 
         return memberRepository.findAll(Sort.by("name", "id")).stream()
+                .filter(m -> m.getRole() != Role.ADMIN)
+                .filter(m -> m.getStatus() != MemberStatus.WITHDRAWN || attended.containsKey(m.getId()))
                 .map(m -> toRow(m, attended.get(m.getId())))
                 .toList();
     }
