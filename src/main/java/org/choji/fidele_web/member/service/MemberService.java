@@ -5,13 +5,18 @@ import org.choji.fidele_web.global.exception.BusinessException;
 import org.choji.fidele_web.global.exception.ErrorCode;
 import org.choji.fidele_web.member.dto.MemberDetailResponse;
 import org.choji.fidele_web.member.dto.MemberListResponse;
+import org.choji.fidele_web.member.dto.ResetPasswordResponse;
+import org.choji.fidele_web.member.dto.UpdateProfileRequest;
 import org.choji.fidele_web.member.entity.Member;
+import org.choji.fidele_web.member.entity.MemberStatus;
 import org.choji.fidele_web.member.entity.Role;
 import org.choji.fidele_web.member.repository.MemberRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.List;
 
 @Service
@@ -20,6 +25,8 @@ import java.util.List;
 public class MemberService {
 
     private final MemberRepository memberRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final SecureRandom random = new SecureRandom();
 
     public List<MemberListResponse> getMembers() {
         return memberRepository.findAll(Sort.by("id")).stream()
@@ -47,5 +54,50 @@ public class MemberService {
             throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
         }
         target.changeRole(newRole);
+    }
+
+    @Transactional
+    public void updateMyProfile(Long memberId, UpdateProfileRequest req) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        try {
+            member.updateProfile(
+                    req.baptismalName(), req.birthDate(), req.phone(), req.district(),
+                    req.feastMonth(), req.feastDay(), req.confirmed(), member.getJoinedAt());
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST); // 축일 월/일 짝 안 맞음 등
+        }
+    }
+
+    @Transactional
+    public void changeStatus(Long targetId, MemberStatus newStatus) {
+        Member member = memberRepository.findById(targetId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        try {
+            switch (newStatus) {
+                case DORMANT -> member.goDormant();
+                case ACTIVE -> member.resume();
+                case WITHDRAWN -> member.withdrawAndErase();
+            }
+        } catch (IllegalStateException e) {
+            throw new BusinessException(ErrorCode.INVALID_STATUS_CHANGE); // 잘못된 상태 전이
+        }
+    }
+
+    @Transactional
+    public ResetPasswordResponse resetPassword(Long targetId) {
+        Member member = memberRepository.findById(targetId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        String temp = generateTempPassword();
+        member.changePassword(passwordEncoder.encode(temp));
+        return new ResetPasswordResponse(temp);
+    }
+
+    private String generateTempPassword() {
+        // 8자리 임시 비번 (숫자+영문)
+        String chars = "abcdefghijkmnpqrstuvwxyz23456789";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++) sb.append(chars.charAt(random.nextInt(chars.length())));
+        return sb.toString();
     }
 }
