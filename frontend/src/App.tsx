@@ -1,12 +1,24 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { hasRole, useAuth } from './auth/auth'
-import CheckInPage from './pages/CheckInPage.tsx'
+import CheckInPage from './pages/CheckInPage'
 import HomePage from './pages/HomePage'
+import InvitePage from './pages/InvitePage.tsx'
 import LoginPage from './pages/LoginPage'
 import SessionDetailPage from './pages/SessionDetailPage'
-import SessionListPage from './pages/SessionListPage.tsx'
+import SessionListPage from './pages/SessionListPage'
+import SignupPage from './pages/SignupPage'
 
+// 가입 화면은 로그인 검사 밖에 둔다.
 function App() {
+    return (
+        <Routes>
+            <Route path="/signup/:token" element={<SignupPage />} />
+            <Route path="*" element={<PrivateRoutes />} />
+        </Routes>
+    )
+}
+
+function PrivateRoutes() {
     const { state, refresh } = useAuth()
 
     if (state.status === 'loading') {
@@ -40,6 +52,7 @@ function App() {
                     <Route path="/sessions/:id" element={<SessionDetailPage />} />
                 </>
             )}
+            {hasRole(me, 'PRESIDENT') && <Route path="/invite" element={<InvitePage />} />}
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     )

@@ -7,7 +7,7 @@ const menus: { title: string; description: string; role: Role; to?: string }[] =
     { title: '내 정보', description: '세례명, 연락처 등을 수정합니다', role: 'MEMBER' },
     { title: '출석 관리', description: '세션 개설, 마감, 명단 확인', role: 'OFFICER', to: '/sessions' },
     { title: '회원 목록', description: '회원 조회와 관리', role: 'OFFICER' },
-    { title: '초대 링크', description: '가입 링크를 만듭니다', role: 'PRESIDENT' },
+    { title: '초대 링크', description: '가입 링크를 만듭니다', role: 'PRESIDENT', to: '/invite' },
     { title: '역할 변경', description: '임원을 임명합니다', role: 'PRESIDENT' },
 ]
 
