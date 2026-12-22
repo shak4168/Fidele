@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+/* indigo 이름은 그대로 두고 색 값만 와인색으로 바꾼다. */
+@theme {
+    --color-indigo-50: #fbf3f4;
+    --color-indigo-100: #f6e4e7;
+    --color-indigo-200: #eccbd1;
+    --color-indigo-300: #dea3ae;
+    --color-indigo-400: #c97483;
+    --color-indigo-500: #ab4a5d;
+    --color-indigo-600: #8f3346;
+    --color-indigo-700: #772839;
+    --color-indigo-800: #5f2130;
+    --color-indigo-900: #481a26;
+    --color-indigo-950: #2e0f18;
+}
