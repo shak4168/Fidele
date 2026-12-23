@@ -15,9 +15,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.security.SecureRandom;
 import java.util.List;
+import org.choji.fidele_web.member.dto.ChangePasswordRequest;
+import java.nio.charset.StandardCharsets;
 
 @Service
 @RequiredArgsConstructor
@@ -53,6 +54,15 @@ public class MemberService {
         if (!actingRole.canAssign(target.getRole()) || !actingRole.canAssign(newRole)) {
             throw new BusinessException(ErrorCode.FORBIDDEN_ROLE);
         }
+
+        if (newRole == Role.PRESIDENT) {
+            if (target.getStatus() != MemberStatus.ACTIVE) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST); // 활동 회원만 회장 가능
+            }
+            memberRepository.findByRole(Role.PRESIDENT)
+                    .forEach(president -> president.changeRole(Role.MEMBER));
+        }
+
         target.changeRole(newRole);
     }
 
@@ -124,5 +134,16 @@ public class MemberService {
         }
         actor.changeRole(Role.MEMBER);
         target.changeRole(Role.PRESIDENT);
+    }
+
+    @Transactional
+    public void changeMyPassword(Long memberId, ChangePasswordRequest req) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        if (!passwordEncoder.matches(req.currentPassword(), member.getPasswordHash())
+                || req.newPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
+        }
+        member.changePassword(passwordEncoder.encode(req.newPassword()));
     }
 }
